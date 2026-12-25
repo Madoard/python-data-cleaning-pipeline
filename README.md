@@ -5,7 +5,7 @@
   <h1>꒰ა Pipeline de Limpeza de Dados em Python ໒꒱</h1>
 
   <p>
-    <i>Pipeline automatizado em Python com Pandas via linha de comando para auditar, validar, classificar e exportar registros de vendas.</i>
+    <i>Pipeline automatizado em Python com Pandas para gerar, auditar, limpar, classificar e exportar registros de vendas.</i>
   </p>
 
   <p>
@@ -21,87 +21,124 @@
 
 ### ✦ Resumo
 
-Automatiza a leitura, inspeção, auditoria de qualidade, remoção de duplicatas, classificação de status e exportação de dados de vendas em CSV a partir de um script em Python com Pandas.
+Este projeto gera um conjunto de dados de vendas, identifica problemas de qualidade e cria um CSV contendo somente os registros considerados válidos.
+
+O pipeline:
+
+- gera dados brutos em `vendas.csv`;
+- lê e valida as colunas obrigatórias;
+- converte tipos numéricos e datas;
+- remove registros duplicados;
+- remove duplicidades pelo campo `id_venda`;
+- classifica os registros como `VALIDO`, `PENDENTE` ou `SUSPEITO`;
+- calcula o valor total de cada venda válida;
+- exporta o resultado para `vendas_validas.csv`.
 
 ### ✦ Tecnologias
 
-- **Python 3.x:** Linguagem principal para execução do pipeline via linha de comando e orquestração das etapas de processamento.
-- **Pandas:** Biblioteca utilizada para leitura e escrita de CSV (`read_csv`, `to_csv`), inspeção (`shape`, `info`, `head`), auditoria (`isnull`, `duplicated`) e limpeza (`drop_duplicates`).
+- **Python 3.x:** execução dos scripts e organização das etapas do pipeline.
+- **Pandas:** leitura e escrita de CSV, limpeza de dados, validação e agregações.
+- **CSV:** formato usado nos dados de entrada e saída.
 
-### ✦ Regras
+### ✦ Estrutura do Projeto
 
-O pipeline aplica verificações e transformações em quatro etapas sobre os registros de vendas:
+```text
+python-data-cleaning-pipeline/
+├── gerar_dados.py
+├── analisevendas.py
+├── analise.py
+├── vendas.csv
+├── vendas_validas.csv
+└── README.md
+```
 
-- **Ingestão e inspeção:** Carrega os dados brutos de um arquivo CSV e exibe dimensões (`.shape`), estrutura/tipos (`.info()`) e primeiras linhas (`.head()`).
-- **Auditoria de qualidade:** Conta valores nulos por coluna (`.isnull().sum()`), identifica linhas duplicadas (`.duplicated()`) e verifica quantidades ou preços unitários negativos ou iguais a zero.
-- **Limpeza e classificação:** Remove linhas duplicadas (`.drop_duplicates()`) e classifica cada registro com os status `VALIDO`, `PENDENTE` ou `SUSPEITO` conforme as regras aplicadas.
-- **Exportação:** Filtra apenas os registros válidos e gera o arquivo `vendas_validas.csv` sem a coluna de índice (`index=False`).
-<p align="center">─────────────────────── · ───────────────────────</p>
+### ✦ Arquivos Python
+
+- `gerar_dados.py`: cria o arquivo `vendas.csv` com 85 vendas válidas e registros com duplicatas e valores inválidos.
+- `analisevendas.py`: executa toda a limpeza e exporta os registros válidos.
+- `analise.py`: exemplo simples de execução da pipeline.
+
+### ✦ Regras de Validação
+
+São consideradas obrigatórias as colunas:
+
+- `id_venda`
+- `produto`
+- `quantidade`
+- `preco_unitario`
+- `data`
+
+Os registros são classificados da seguinte forma:
+
+- **VALIDO:** possui produto, quantidade maior que zero, preço unitário maior que zero, identificador válido e data válida.
+- **PENDENTE:** possui produto vazio ou nulo.
+- **SUSPEITO:** possui identificador inválido, quantidade ou preço unitário menor ou igual a zero, ou data inválida.
+
+As duplicatas completas são removidas antes da classificação. Também é mantido apenas o primeiro registro encontrado para cada `id_venda`.
 
 ### ✦ Como Executar
 
-1. **Pré-requisitos:** Tenha o **Python 3.x** e a biblioteca **Pandas** instalados na máquina:
-   ```bash
-   pip install pandas
-   ```
-2. **Clone o repositório:**
-  ```bash
-  git clone https://github.com/Madoard/python-data-cleaning-pipeline.git
-  cd python-data-cleaning-pipeline/python-data-cleaning-pipeline
-   ```
-3. **Execute os scripts:**
-   ```bash
-   python analisevendas.py
-   ```
-   ```bash
-   python analise.py
-   ```
+1. Instale o Python 3 e o Pandas:
 
-### ✦ Exemplo de Uso
+```bash
+pip install pandas
+```
+
+2. Clone o repositório:
+
+```bash
+git clone https://github.com/Madoard/python-data-cleaning-pipeline.git
+cd python-data-cleaning-pipeline
+```
+
+3. Gere os dados brutos:
+
+```bash
+python gerar_dados.py
+```
+
+4. Execute a limpeza:
+
+```bash
+python analisevendas.py
+```
+
+Também é possível executar o exemplo de entrada alternativa:
+
+```bash
+python analise.py
+```
+
+Os scripts utilizam o diretório onde estão localizados como base, portanto funcionam mesmo quando executados a partir de outra pasta.
+
+### ✦ Exemplo de Resultado
+
+Os dados foram gerados com 100 linhas brutas e apresentaram, em uma execução recente:
 
 ```text
-Total de registros: 9
+Registros lidos: 100
+Duplicatas/remissões encontradas: 5
+Registros após limpeza: 95
 
-Registros pendentes de confirmação:
-   id_venda produto  quantidade  preco_unitario        data
-6      1006     NaN           2            35.0  2026-10-22
+Distribuição dos status:
+VALIDO      85
+SUSPEITO     6
+PENDENTE     4
 
-Vendas com quantidade suspeita:
-   id_venda produto  quantidade  preco_unitario        data
-7      1007   Mouse           0            45.0  2026-10-22
-
-status
-VALIDO      7
-PENDENTE    1
-SUSPEITO    1
-Name: count, dtype: int64
-
-Arquivo vendas_validas.csv gerado com sucesso!
+Total de vendas válidas: 85
+Faturamento válido: R$ 50440.00
 ```
 
-<p align="center">─────────────────────── · ───────────────────────</p>
+O arquivo `vendas_validas.csv` contém somente registros com status `VALIDO`, incluindo a coluna `valor_total`.
 
-### ✦ Como Foi Construído
+### ✦ Resultado Esperado
 
-Os scripts principais estão em [analisevendas.py](python-data-cleaning-pipeline/analisevendas.py) e [analise.py](python-data-cleaning-pipeline/analise.py), operando sobre arquivos CSV como `vendas.csv` e `demanda_vendas_datatech.csv`. Abaixo está a estrutura principal e como cada parte funciona:
-
-```python
-dados = pd.read_csv("vendas.csv")
-dados_tratados = dados.copy()
-
-dados_tratados = dados_tratados.drop_duplicates()
-
-dados_tratados["status"] = "VALIDO"
-dados_tratados.loc[dados_tratados["produto"].isnull(), "status"] = "PENDENTE"
-dados_tratados.loc[dados_tratados["quantidade"] <= 0, "status"] = "SUSPEITO"
-
-dados_validos = dados_tratados[dados_tratados["status"] == "VALIDO"]
-dados_validos.to_csv("vendas_validas.csv", index=False)
-```
-
-- **Inspeção e auditoria com Pandas:** Lê os arquivos CSV com `pd.read_csv()` e avalia formato, tipos, duplicatas, valores ausentes e condições de negócio como `quantidade <= 0` e `preco_unitario <= 0`.
-- **Tratamento e classificação (`analisevendas.py`):** Trabalha sobre `dados.copy()`, remove linhas duplicadas com `.drop_duplicates()`, rotula os registros com `status` (`VALIDO`, `PENDENTE` e `SUSPEITO`) e filtra apenas os válidos para salvar em `vendas_validas.csv` com `index=False`.
-- **Análise exploratória e duplicidade de chaves (`analise.py`):** Carrega `demanda_vendas_datatech.csv`, verifica duplicidades gerais e especificamente em `id_venda` (ordenando com `.sort_values("id_venda")`), remove duplicatas em uma cópia e exibe o novo formato do dataset.
+- **100 registros brutos**
+- **5 duplicatas exatas removidas**
+- **95 registros únicos após a remoção das duplicatas**
+- **85 registros válidos**
+- **4 registros pendentes por produto ausente**
+- **6 registros suspeitos por quantidade, preço ou data inválidos**
 
 <br/>
 
